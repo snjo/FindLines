@@ -43,19 +43,19 @@ void ShowHelp()
     write.Line();
     write.Line(["FINDLINES ","-source ","FILE ","-contains ","\"TEXT\" [\"TEXT\"] ","(other arguments)"], [White,Cyan,Blue,Cyan,Blue,DarkGray]);
     write.Line(["FINDLINES ","-source ","FILE ","-not ","\"TEXT\" [\"TEXT\"] ","(other arguments)"],[White, Cyan, Blue, Cyan, Blue, DarkGray]);
+    write.Line(["FINDLINES ", "-source ", "FILE ", "-contains ", "\"TEXT\" ","-not ","\"TEXT\" ", "(other arguments)"], [White, Cyan, Blue, Cyan, Blue, Cyan, Blue, DarkGray]);
     write.Line(["FINDLINES ","FILE \"TEXT\""], [White, Blue]);
     write.Line();
     write.Line(["-source ", "FILEPATH        ", "The file to read from"], [Cyan, Blue, Gray]);
-    write.Line(["-target ", "FILEPATH        ", "The file to write to"], [Cyan, Blue, Gray]);
-    write.Line(["-regex                  ", "Use regular expressions to parse -rlcontains, -rlexact, -replace, -contains"], [Cyan, Gray]);
-    write.Line(["-encoding ", "CODEPAGE    ", "Read source file using UTF8/Latin1/865..."], [Cyan, Blue, Gray]);
+    write.Line(["-regex                  ", "Use regular expressions to parse -contains and -not"], [Cyan, Gray]);
+    write.Line(["-encoding ", "CODEPAGE      ", "Read source file using UTF8/Latin1/865..."], [Cyan, Blue, Gray]);
     write.Line(["-casesensitive          ", "Use strict case matching"], [Cyan, Gray]);
-    write.Line(["-contains               ", "Select all matching one of the arguments"], [Cyan, Gray]);
+    write.Line(["-contains ","\"aaa\" +       ", "Select all matching one of the arguments"], [Cyan, Blue, Gray]);
     write.Line(["-matchall               ", "Must match all of the arguments when using -contains"], [Cyan, Gray]);
-    write.Line(["-not                    ", "Shows all lines not matching any of the arguments"], [Cyan, Gray]);
+    write.Line(["-not ","\"aaa\" +            ", "Shows all lines not matching any of the arguments"], [Cyan, Blue, Gray]);
     write.Line(["-help                   ", "This page"], [Cyan, Gray]);
     write.Line();
-    write.Line(["Parameters marked with ", "+", " can take multiple strings, or pairs of multiple for ", "-replace"], [Gray, Cyan, Gray, Cyan]);
+    write.Line(["Parameters marked with ", "+", " can take multiple strings"], [Gray, Cyan, Gray, Cyan]);
     write.Line("-contains and -not can be used in combination");
 }
 
