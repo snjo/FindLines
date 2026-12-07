@@ -12,6 +12,7 @@ FINDLINES FILE "TEXT"
 -contains "aaa" +       Select all matching one of the arguments
 -matchall               Must match all of the arguments when using -contains
 -not "aaa" +            Shows all lines not matching any of the arguments
+-numbers                Show line numbers
 -help                   This page
 
 Parameters marked with + can take multiple strings

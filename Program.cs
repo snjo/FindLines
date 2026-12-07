@@ -53,6 +53,9 @@ void ShowHelp()
     write.Line(["-contains ","\"aaa\" +       ", "Select all matching one of the arguments"], [Cyan, Blue, Gray]);
     write.Line(["-matchall               ", "Must match all of the arguments when using -contains"], [Cyan, Gray]);
     write.Line(["-not ","\"aaa\" +            ", "Shows all lines not matching any of the arguments"], [Cyan, Blue, Gray]);
+    write.Line(["-numbers                ", "Show line numbers"], [Cyan, Gray]);
+    write.Line(["-newline                ", "Separates each line found for ease of reading"], [Cyan, Gray]);
+    write.Line(["-split ",",                ", "Splits each line by the char or text. Aliases: comma, tab, space, quote, dash"], [Cyan, Blue, Gray]);
     write.Line(["-help                   ", "This page"], [Cyan, Gray]);
     write.Line();
     write.Line(["Parameters marked with ", "+", " can take multiple strings"], [Gray, Cyan, Gray, Cyan]);
@@ -301,7 +304,46 @@ if (arguments.ContainsKey("-not"))
     }
 }
 
-foreach (string line in linesOut)
+if (arguments.ContainsKey("-newline"))
+{
+    for (int i = 0; i < linesOut.Count; i++)
+    {
+        linesOut[i] = linesOut[i] + Environment.NewLine;
+    }
+}
+
+if (arguments.ContainsKey("-numbers"))
+{
+    string newlineOption = "";
+    if (arguments.ContainsKey("-split") || arguments.ContainsKey("-newline")) 
+    { 
+        newlineOption = Environment.NewLine;
+    }
+    for (int i = 0; i < linesOut.Count; i++)
+    {
+        linesOut[i] = $"[{i + 1}] " + newlineOption + linesOut[i];
+    }
+}
+
+
+
+if (arguments.ContainsKey("-split"))
+{
+    Argument arg = arguments["-split"];
+    if (arg.Subargs.Count < 1)
+    {
+        write.ErrorMessageAndExit("Missing arguments in -split, expecting 'comma', 'tab', or character like ';' ");
+    }
+    for (int i = 0; i < linesOut.Count; i++)
+    {
+        string splitter = arg.Subargs[0];
+        splitter = ConvertCharacterNames(splitter);
+        linesOut[i] = linesOut[i].Replace(splitter, Environment.NewLine);
+    }
+
+}
+
+    foreach (string line in linesOut)
 {
     Console.WriteLine(line);
 }
@@ -359,4 +401,19 @@ static Encoding GetEncodingDOS(int codepage)
         encoding = Encoding.UTF8;
     }
     return encoding;
+}
+
+static string ConvertCharacterNames(string name)
+{
+    switch (name)
+    {
+        case "comma": name = ","; break;
+        case "tab": name = "\t"; break;
+        case "space": name = " "; break;
+        case "quote": name = "\""; break;
+        case "dash": name = "-"; break;
+        default:
+            break;
+    }
+    return name;
 }
