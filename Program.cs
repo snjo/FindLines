@@ -60,6 +60,7 @@ void ShowHelp()
     write.Line();
     write.Line(["Parameters marked with ", "+", " can take multiple strings"], [Gray, Cyan, Gray, Cyan]);
     write.Line("-contains and -not can be used in combination");
+    write.Line("Some arguments will prompt for input if missing a value. Use this if strings are hard 'escape' on the command line.");
 }
 
 // Build the arguments list
@@ -145,7 +146,10 @@ if (arguments.ContainsKey("-file"))
     Argument source = arguments["-file"];
     if (source.Subargs.Count == 0)
     {
-        write.ErrorMessageAndExit("Missing filename in -file argument, please specify an input file.");
+        //write.ErrorMessageAndExit("Missing filename in -file argument, please specify an input file.");
+        Console.Write("Enter source file path: ");
+        string fileinput = Console.ReadLine()+"";
+        source.Subargs.Add(fileinput);
     }
     sourcefile = source.Subargs[0];
     if (File.Exists(sourcefile))
@@ -232,7 +236,10 @@ if (arguments.ContainsKey("-contains"))
     Argument arg = arguments["-contains"];
     if (arg.Subargs.Count < 1)
     {
-        write.ErrorMessageAndExit("Too few arguments in -contains");
+        //write.ErrorMessageAndExit("Too few arguments in -contains");
+        Console.Write("Enter text to match for -contains: ");
+        string subarg = Console.ReadLine() + "";
+        arg.Subargs.Add(subarg);
     }
 
     List<string> keepLines = [];
@@ -278,43 +285,52 @@ if (arguments.ContainsKey("-not"))
     Argument arg = arguments["-not"];
     if (arg.Subargs.Count < 1)
     {
-        write.ErrorMessageAndExit("Too few arguments in -not");
+        //write.ErrorMessageAndExit("Too few arguments in -not");
+        Console.Write("Enter text to match for -not: ");
+        string? subarg = Console.ReadLine();
+        if (subarg != null && subarg.Length > 0)
+        {
+            arg.Subargs.Add(subarg);
+        }
     }
 
-    List<string> keepLines = [];
-
-    foreach (string line in linesOut)
+    if (arg.Subargs.Count > 0)
     {
-        bool keep = true;
-        int matches = 0;
-        foreach (string text in arg.Subargs)
+        List<string> keepLines = [];
+
+        foreach (string line in linesOut)
         {
-            if (useRegEx)
+            bool keep = true;
+            int matches = 0;
+            foreach (string text in arg.Subargs)
             {
-                Regex regex = new Regex(text, regexOptions);
-                if (regex.IsMatch(line))
+                if (useRegEx)
                 {
-                    matches++;
+                    Regex regex = new Regex(text, regexOptions);
+                    if (regex.IsMatch(line))
+                    {
+                        matches++;
+                    }
+                }
+                else
+                {
+                    if (line.Contains(text, stringComparison))
+                    {
+                        matches++;
+                    }
                 }
             }
-            else
+
+            if (matches > 0)
             {
-                if (line.Contains(text, stringComparison))
-                {
-                    matches++;
-                }
+                keep = false;
             }
+            if (keep)
+            {
+                keepLines.Add(line);
+            }
+            linesOut = keepLines;
         }
-        
-        if (matches > 0)
-        {
-            keep = false;
-        }
-        if (keep)
-        {
-            keepLines.Add(line);
-        }
-        linesOut = keepLines;
     }
 }
 
@@ -380,7 +396,10 @@ if (arguments.ContainsKey("-save"))
     Argument arg = arguments["-save"];
     if (arg.Subargs.Count < 1)
     {
-        write.ErrorMessageAndExit("Missing arguments in -save, expecting a file path");
+        //write.ErrorMessageAndExit("Missing arguments in -save, expecting a file path");
+        Console.Write("Enter target file path: ");
+        string fileinput = Console.ReadLine() + "";
+        arg.Subargs.Add(fileinput);
     }
     string file = arg.Subargs[0];
     try
