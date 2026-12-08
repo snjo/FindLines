@@ -60,7 +60,7 @@ void ShowHelp()
     write.Line();
     write.Line(["Parameters marked with ", "+", " can take multiple strings"], [Gray, Cyan, Gray, Cyan]);
     write.Line("-contains and -not can be used in combination");
-    write.Line("Some arguments will prompt for input if missing a value. Use this if strings are hard 'escape' on the command line.");
+    write.Line("Some arguments will prompt for input if enabled but missing a value. Use this if strings are hard 'escape' on the command line.");
 }
 
 // Build the arguments list
