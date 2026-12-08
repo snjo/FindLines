@@ -283,7 +283,16 @@ if (arguments.ContainsKey("-contains"))
             
             if (useRegEx)
             {
-                Regex regex = new Regex(text, regexOptions);
+                Regex regex;
+                try
+                {
+                    regex = new Regex(text, regexOptions);
+                }
+                catch (Exception ex)
+                {
+                    write.ErrorMessageAndExit($"Regex error: {ex.Message}");
+                    break;
+                }
                 if (regex.IsMatch(line))
                 {
                     matches++;
@@ -340,7 +349,17 @@ if (arguments.ContainsKey("-not"))
             {
                 if (useRegEx)
                 {
-                    Regex regex = new Regex(text, regexOptions);
+                    Regex regex;
+                    try
+                    {
+                        regex = new Regex(text, regexOptions);
+                    }
+                    catch (Exception ex)
+                    {
+                        write.ErrorMessageAndExit($"Regex error: {ex.Message}");
+                        break;
+                    }
+
                     if (regex.IsMatch(line))
                     {
                         matches++;
