@@ -148,8 +148,15 @@ if (arguments.ContainsKey("-file"))
     {
         //write.ErrorMessageAndExit("Missing filename in -file argument, please specify an input file.");
         Console.Write("Enter source file path: ");
-        string fileinput = Console.ReadLine()+"";
-        source.Subargs.Add(fileinput);
+        string? fileinput = Console.ReadLine();
+        if (fileinput != null && fileinput.Length > 0)
+        {
+            source.Subargs.Add(fileinput);
+        }
+        else
+        {
+            write.ErrorMessageAndExit("File name is blank, exiting");
+        }
     }
     sourcefile = source.Subargs[0];
     if (File.Exists(sourcefile))
@@ -180,7 +187,20 @@ if (arguments.ContainsKey("-encoding"))
     Argument arg = arguments["-encoding"];
     if (arg.Subargs.Count < 1)
     {
-        write.ErrorMessageAndExit("Too few arguments in -encoding");
+        //write.ErrorMessageAndExit("Too few arguments in -encoding");
+        Console.WriteLine("Valid encodings: UFT8, Latin1, ASCII, Default, etc. or DOS codepage number like 865.");
+        Console.Write("Enter encoding name or codepage number: ");
+        string? subarg = Console.ReadLine();
+
+        if (subarg != null && subarg.Length > 0)
+        {
+            arg.Subargs.Add(subarg);
+        }
+        else
+        {
+            arg.Subargs.Add("utf8");
+            write.WarningMessage("Defaulting to encoding UTF-8");
+        }
     }
     inEncoding = GetEncoding(arg.Subargs[0]);
 }
@@ -238,9 +258,19 @@ if (arguments.ContainsKey("-contains"))
     {
         //write.ErrorMessageAndExit("Too few arguments in -contains");
         Console.Write("Enter text to match for -contains: ");
-        string subarg = Console.ReadLine() + "";
-        arg.Subargs.Add(subarg);
+        string? subarg = Console.ReadLine();
+        
+        if (subarg != null && subarg.Length > 0)
+        {
+            arg.Subargs.Add(subarg);
+        }
+        else
+        {
+            arg.Subargs.Add("");
+            write.WarningMessage("Empty -contains will select all lines");
+        }
     }
+    
 
     List<string> keepLines = [];
 
@@ -291,6 +321,10 @@ if (arguments.ContainsKey("-not"))
         if (subarg != null && subarg.Length > 0)
         {
             arg.Subargs.Add(subarg);
+        }
+        else
+        {
+            write.WarningMessage("Empty -not entered, disabling the function.");
         }
     }
 
@@ -362,28 +396,40 @@ if (arguments.ContainsKey("-split")) // split by a string, add newlines after sp
     Argument arg = arguments["-split"];
     if (arg.Subargs.Count < 1)
     {
-        write.ErrorMessageAndExit("Missing arguments in -split, expecting 'comma', 'tab', or character like ';' ");
-    }
-    bool keepSplitterText = false;
-    
-    if (arg.Subargs.Count > 1 && arg.Subargs[1].ToLower() == "k")
-    {
-        keepSplitterText = true;
-    }
-    for (int i = 0; i < linesOut.Count; i++)
-    {
-        string splitter = arg.Subargs[0];
-        splitter = ConvertCharacterNames(splitter);
-        if (keepSplitterText)
+        //write.ErrorMessageAndExit("Missing arguments in -split, expecting 'comma', 'tab', or character like ';' ");
+        Console.Write("Enter text to use for splitting, or a valid alias: ");
+        string? subarg = Console.ReadLine();
+        if (subarg != null && subarg.Length > 0)
         {
-            linesOut[i] = linesOut[i].Replace(splitter, splitter + Environment.NewLine);
+            arg.Subargs.Add(subarg);
         }
         else
         {
-            linesOut[i] = linesOut[i].Replace(splitter, Environment.NewLine);
+            write.WarningMessage("User cancelled, disabling -split");
         }
     }
+    if (arg.Subargs.Count > 0)
+    {
+        bool keepSplitterText = false;
 
+        if (arg.Subargs.Count > 1 && arg.Subargs[1].ToLower() == "k")
+        {
+            keepSplitterText = true;
+        }
+        for (int i = 0; i < linesOut.Count; i++)
+        {
+            string splitter = arg.Subargs[0];
+            splitter = ConvertCharacterNames(splitter);
+            if (keepSplitterText)
+            {
+                linesOut[i] = linesOut[i].Replace(splitter, splitter + Environment.NewLine);
+            }
+            else
+            {
+                linesOut[i] = linesOut[i].Replace(splitter, Environment.NewLine);
+            }
+        }
+    }
 }
 
 foreach (string line in linesOut)
@@ -398,18 +444,28 @@ if (arguments.ContainsKey("-save"))
     {
         //write.ErrorMessageAndExit("Missing arguments in -save, expecting a file path");
         Console.Write("Enter target file path: ");
-        string fileinput = Console.ReadLine() + "";
-        arg.Subargs.Add(fileinput);
+        string? fileinput = Console.ReadLine();
+        if (fileinput != null && fileinput.Length > 0)
+        {
+            arg.Subargs.Add(fileinput);
+        }
     }
-    string file = arg.Subargs[0];
-    try
+    if (arg.Subargs.Count > 0)
     {
-        File.WriteAllLines(file, linesOut);
+        string file = arg.Subargs[0];
+        try
+        {
+            File.WriteAllLines(file, linesOut);
+        }
+        catch (Exception ex)
+        {
+            write.WarningMessage($"Error saving to file {file}:");
+            write.WarningMessage(ex.Message);
+        }
     }
-    catch (Exception ex)
+    else
     {
-        write.WarningMessage($"Error saving to file {file}:");
-        write.WarningMessage(ex.Message);
+        write.WarningMessage("-save enabled, but no filename was specified, output is not saved");
     }
 }
 
