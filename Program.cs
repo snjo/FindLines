@@ -226,6 +226,19 @@ if (linesArray.Length < 1)
 List<string> linesOut = linesArray.ToList();
 
 
+if (arguments.ContainsKey("-numbers"))
+{
+    string newlineOption = "";
+    if (arguments.ContainsKey("-split") || arguments.ContainsKey("-newline"))
+    {
+        newlineOption = Environment.NewLine; // extra readability, add break after [nnn]. Since we're already adding newlines due to split or -newline
+    }
+    for (int i = 0; i < linesOut.Count; i++)
+    {
+        linesOut[i] = $"[{i + 1}] " + newlineOption + linesOut[i]; // adding an extra space after [nnn], so slightly different than the DOS Find output
+    }
+}
+
 // in case first argument is just the file name and the second is the string to match. This will only work with a single subargument for -contains
 if (arguments.ContainsKey("-contains") == false && arguments.ContainsKey("-not") == false) 
 {
@@ -393,18 +406,6 @@ if (arguments.ContainsKey("-newline")) // add lines for extra readability
     }
 }
 
-if (arguments.ContainsKey("-numbers"))
-{
-    string newlineOption = "";
-    if (arguments.ContainsKey("-split") || arguments.ContainsKey("-newline")) 
-    { 
-        newlineOption = Environment.NewLine; // extra readability, add break after [nnn]. Since we're already adding newlines due to split or -newline
-    }
-    for (int i = 0; i < linesOut.Count; i++)
-    {
-        linesOut[i] = $"[{i + 1}] " + newlineOption + linesOut[i]; // adding an extra space after [nnn], so slightly different than the DOS Find output
-    }
-}
 
 
 
