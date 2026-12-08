@@ -188,7 +188,7 @@ if (arguments.ContainsKey("-encoding"))
     if (arg.Subargs.Count < 1)
     {
         //write.ErrorMessageAndExit("Too few arguments in -encoding");
-        Console.WriteLine("Valid encodings: UFT8, Latin1, ASCII, Default, etc. or DOS codepage number like 865.");
+        Console.WriteLine("Valid encodings: UFT8, Latin1, ASCII, Default or DOS codepage number like 865.");
         Console.Write("Enter encoding name or codepage number: ");
         string? subarg = Console.ReadLine();
 
