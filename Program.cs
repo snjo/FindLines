@@ -266,11 +266,9 @@ if (arguments.ContainsKey("-contains"))
         }
         else
         {
-            arg.Subargs.Add("");
             write.WarningMessage("Empty -contains will select all lines");
         }
     }
-    
 
     List<string> keepLines = [];
 
