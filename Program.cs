@@ -1,7 +1,10 @@
 ﻿using FindLines;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
+using static System.Net.Mime.MediaTypeNames;
 
 Encoding inEncoding = Encoding.UTF8;
 Encoding outEncoding = Encoding.UTF8;
@@ -11,6 +14,7 @@ string sourcefile = "";
 
 RegexOptions regexOptions = RegexOptions.IgnoreCase;
 StringComparison stringComparison = StringComparison.OrdinalIgnoreCase;
+bool highlightMatches = false;
 Write write = new Write();
 
 ConsoleColor White = ConsoleColor.White;
@@ -18,7 +22,7 @@ ConsoleColor White = ConsoleColor.White;
 ConsoleColor Gray = ConsoleColor.Gray;
 ConsoleColor DarkGray = ConsoleColor.DarkGray;
 //ConsoleColor Red = ConsoleColor.Red;
-//ConsoleColor Yellow = ConsoleColor.Yellow;
+ConsoleColor Yellow = ConsoleColor.Yellow;
 ConsoleColor Cyan = ConsoleColor.Cyan;
 //ConsoleColor Green = ConsoleColor.Green;
 //ConsoleColor Magenta = ConsoleColor.Magenta;
@@ -122,6 +126,11 @@ if (arguments.ContainsKey("-help") || arguments.ContainsKey("-?"))
 if (arguments.ContainsKey("-regex"))
 {
     useRegEx = true;
+}
+
+if (arguments.ContainsKey("-highlight"))
+{
+    highlightMatches = true;
 }
 
 if (arguments.ContainsKey("-casesensitive"))
@@ -450,11 +459,101 @@ if (arguments.ContainsKey("-split")) // split by a string, add newlines after sp
     }
 }
 
-foreach (string line in linesOut)
+List<MatchSegment> AssembleHighlight(string line, List<MatchSegment> matches)
 {
-    Console.WriteLine(line);
+    List<MatchSegment> Unmatched = [];
+    List<MatchSegment> AllSegments = [];
+    matches = matches.OrderBy(x => x.Start).ToList();
+
+    int position = 0;
+    foreach (MatchSegment segment in matches) // fill in unmatched segments in the list, but marked as false for ismatched
+    {
+        if (position < segment.Start)
+        {
+            int length = segment.Start - position;
+            Unmatched.Add(new MatchSegment(line.Substring(position,length),position,length,false));
+        }
+        position = segment.Start + segment.Length;
+        //write.Line($"   Segment {segment.Start} {segment.Length} : {segment.Text}");
+    }
+    if (position < line.Length-1)
+    {
+        Unmatched.Add(new MatchSegment(line[position..],position, line.Length-position, false));
+    }
+    AllSegments.AddRange(matches);
+    AllSegments.AddRange(Unmatched);
+
+    AllSegments = AllSegments.OrderBy(x => x.Start).ToList();
+    return AllSegments;
 }
 
+// Output selected lines to console --------------------------------
+foreach (string line in linesOut)
+{
+    if (highlightMatches && arguments.ContainsKey("-contains"))
+    {
+        Argument arg = arguments["-contains"];
+        List<MatchSegment> matchSegments = [];
+        if (useRegEx)
+        {
+            foreach (string segment in arg.Subargs)
+            {
+
+                Regex regex;
+                try
+                {
+                    regex = new Regex(segment, regexOptions);
+                }
+                catch (Exception ex)
+                {
+                    write.ErrorMessageAndExit($"Regex error: {ex.Message}");
+                    break;
+                }
+                var matches = regex.Matches(line);
+                foreach (Match match in matches)
+                {
+                    matchSegments.Add(new MatchSegment(match.ToString(), match.Index, match.Length, true));
+                    //write.Line($"Match {match.ToString()} {match.Index} {match.Length}");
+                }
+
+            }
+                
+        }
+        else
+        {
+            foreach (string segment in arg.Subargs)
+            {
+                List<int> indexes = line.AllIndexesOf(segment, stringComparison).ToList();
+                foreach (int index in indexes)
+                {
+                    matchSegments.Add(new MatchSegment(line.Substring(index, segment.Length), index, segment.Length, true));
+                }
+            }
+                
+        }
+
+
+        //foreach (MatchSegment match in matchSegments)
+        //{
+        //    write.Line($"Match {match.Text} {match.Start} {match.Length}");
+        //}
+
+        List<MatchSegment> allSegments = AssembleHighlight(line, matchSegments);
+        foreach (MatchSegment segment in allSegments)
+        {
+            //write.Words($"Segment: {segment.Start}, {segment.Length}, {segment.IsMatch}: {segment.Text}", segment.IsMatch?Yellow:White);
+            write.Words(segment.Text, segment.IsMatch ? Yellow : Gray);
+            
+        }
+        Console.WriteLine();
+    }
+    else
+    {
+        Console.WriteLine(line);
+    }
+}
+
+// Save output to file ---------------------------------------------
 if (arguments.ContainsKey("-save"))
 {
     Argument arg = arguments["-save"];
