@@ -1,4 +1,4 @@
-Searches for a text string in a file, with regex support
+Searches for text strings in a file, with regex support
 
 FINDLINES -file FILE -contains "TEXT" ["TEXT"] (other arguments)
 FINDLINES -file FILE -not "TEXT" ["TEXT"] (other arguments)
