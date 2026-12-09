@@ -476,7 +476,7 @@ List<MatchSegment> AssembleHighlight(string line, List<MatchSegment> matches)
         position = segment.Start + segment.Length;
         //write.Line($"   Segment {segment.Start} {segment.Length} : {segment.Text}");
     }
-    if (position < line.Length-1)
+    if (position < line.Length)
     {
         Unmatched.Add(new MatchSegment(line[position..],position, line.Length-position, false));
     }
