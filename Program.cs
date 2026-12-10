@@ -9,6 +9,13 @@ using static System.Net.Mime.MediaTypeNames;
 Encoding inEncoding = Encoding.UTF8;
 Encoding outEncoding = Encoding.UTF8;
 
+// if launched from GUI/explorer, the cursor will be at 0,0, therefore the program should wait for a keypress before closing
+// will also trigger if the user does "cls & findlines" from cmd, but that's unlikely
+bool shouldPause = (System.Console.CursorTop == 0 && System.Console.CursorLeft == 0);
+
+//Console.WriteLine($"Cursor: {System.Console.CursorTop}, { System.Console.CursorLeft} - Pause {shouldPause}");
+//Console.ReadKey();
+
 bool useRegEx = false;
 string sourcefile = "";
 
@@ -29,25 +36,36 @@ ConsoleColor Cyan = ConsoleColor.Cyan;
 //ConsoleColor Magenta = ConsoleColor.Magenta;
 ConsoleColor Blue = ConsoleColor.Blue;
 
-if (args.Length < 1) // User started program with no aruments, show help
+void ShowHelpAndExit()
 {
     ShowHelp();
+    Console.WriteLine();
+    if (shouldPause)
+    {
+        Console.WriteLine("Press any key to continue...");
+        Console.ReadKey();
+    }
     Environment.Exit(0);
+}
+
+if (args.Length < 1) // User started program with no aruments, show help
+{
+    ShowHelpAndExit();
 }
 
 if (args[0] == "/?" || args[0].StartsWith("/h")) // extra handling of arguments starting with /, arguments starting with - like -help are handled normally
 {
-    ShowHelp();
-    Environment.Exit(0);
+    ShowHelpAndExit();
 }
 
 void ShowHelp()
 {
-    write.Line("Searches for a text string in a file, with regex support");
+    write.Line("Searches for text strings in a file, with regex support");
     write.Line();
     write.Line(["FINDLINES ", "-file ", "FILE ","-contains ","\"TEXT\" [\"TEXT\"] ","(other arguments)"], [White,Cyan,Blue,Cyan,Blue,DarkGray]);
     write.Line(["FINDLINES ", "-file ", "FILE ","-not ","\"TEXT\" [\"TEXT\"] ","(other arguments)"],[White, Cyan, Blue, Cyan, Blue, DarkGray]);
     write.Line(["FINDLINES ", "-file ", "FILE ", "-contains ", "\"TEXT\" ","-not ","\"TEXT\" ", "(other arguments)"], [White, Cyan, Blue, Cyan, Blue, Cyan, Blue, DarkGray]);
+    write.Line(["FINDLINES ", "-file -contains ", "(other arguments)"," (Will prompt for -file and -contains)"], [White, Cyan, DarkGray,Gray]);
     write.Line(["FINDLINES ","FILE \"TEXT\""], [White, Blue]);
     write.Line();
     write.Line(["-file ", "FILEPATH          ", "The file to read from"], [Cyan, Blue, Gray]);
@@ -57,7 +75,7 @@ void ShowHelp()
     write.Line(["-casesensitive          ", "Use strict case matching"], [Cyan, Gray]);
     write.Line(["-contains ","\"aaa\" +       ", "Select all lines matching at least one of the arguments"], [Cyan, Blue, Gray]);
     write.Line(["-matchall               ", "Lines must match all of the arguments when using -contains"], [Cyan, Gray]);
-    write.Line(["-not ","\"aaa\" +            ", "Shows all lines not matching any of the arguments"], [Cyan, Blue, Gray]);
+    write.Line(["-not ","\"bbb\" +            ", "Shows all lines not matching any of the arguments"], [Cyan, Blue, Gray]);
     write.Line(["-numbers                ", "Show line numbers"], [Cyan, Gray]);
     write.Line(["-newline                ", "Separates each line found for ease of reading"], [Cyan, Gray]);
     write.Line(["-split ","; ","[","k","]            ", "Splits each line by a string. Aliases: tab, space, quote, dash. Option k to keep the string before the newline"], [Cyan, Blue, DarkGray, Blue, DarkGray, Gray]);
@@ -163,7 +181,7 @@ if (arguments.ContainsKey("-file"))
     {
         //write.ErrorMessageAndExit("Missing filename in -file argument, please specify an input file.");
         write.Line();
-        write.Line("Enter source file path: ");
+        write.Words("Enter source file path: ");
         string? fileinput = Console.ReadLine();
         if (fileinput != null && fileinput.Length > 0)
         {
@@ -599,7 +617,7 @@ if (arguments.ContainsKey("-save"))
     {
         //write.ErrorMessageAndExit("Missing arguments in -save, expecting a file path");
         write.Line();
-        write.Line("Enter target file path: ");
+        write.Words("Enter target file path: ");
         string? fileinput = Console.ReadLine();
         if (fileinput != null && fileinput.Length > 0)
         {
@@ -609,9 +627,12 @@ if (arguments.ContainsKey("-save"))
     if (arg.Subargs.Count > 0)
     {
         string file = arg.Subargs[0];
+        file = Path.GetFullPath(file);
         try
         {
             File.WriteAllLines(file, linesOut);
+            write.Line();
+            write.Line($"Output saved to: {file}");
         }
         catch (Exception ex)
         {
@@ -694,3 +715,9 @@ static string ConvertCharacterNames(string name)
     }
     return name;
 }
+
+//if (shouldPause)
+//{
+//    write.Line("Press any key to continue...");
+//    Console.ReadKey();
+//}

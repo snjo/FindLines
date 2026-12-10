@@ -1,3 +1,7 @@
+FindLines
+by Andreas Aakvik Gogstad, 2026
+https://github.com/snjo/FindLines
+
 Searches for text strings in a file, with regex support
 
 FINDLINES -file FILE -contains "TEXT" ["TEXT"] (other arguments)
