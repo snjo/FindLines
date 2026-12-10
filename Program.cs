@@ -156,7 +156,8 @@ if (arguments.ContainsKey("-file"))
     if (source.Subargs.Count == 0)
     {
         //write.ErrorMessageAndExit("Missing filename in -file argument, please specify an input file.");
-        Console.Write("Enter source file path: ");
+        write.Line();
+        write.Line("Enter source file path: ");
         string? fileinput = Console.ReadLine();
         if (fileinput != null && fileinput.Length > 0)
         {
@@ -197,8 +198,9 @@ if (arguments.ContainsKey("-encoding"))
     if (arg.Subargs.Count < 1)
     {
         //write.ErrorMessageAndExit("Too few arguments in -encoding");
-        Console.WriteLine("Valid encodings: UFT8, Latin1, ASCII, Default or DOS codepage number like 865.");
-        Console.Write("Enter encoding name or codepage number: ");
+        write.Line();
+        write.Line("Valid encodings: UFT8, Latin1, ASCII, Default or DOS codepage number like 865.", Cyan);
+        write.Words("Enter encoding name or codepage number: ");
         string? subarg = Console.ReadLine();
 
         if (subarg != null && subarg.Length > 0)
@@ -278,15 +280,25 @@ if (arguments.ContainsKey("-contains"))
     Argument arg = arguments["-contains"];
     if (arg.Subargs.Count < 1)
     {
-        //write.ErrorMessageAndExit("Too few arguments in -contains");
-        Console.Write("Enter text to match for -contains: ");
-        string? subarg = Console.ReadLine();
-        
-        if (subarg != null && subarg.Length > 0)
+        write.Line();
+        write.Line("Configuring -contains, you will be prompted for additional inputs until you enter an empty value.", Cyan);
+        bool keepPrompting = true;
+        while (keepPrompting)
         {
-            arg.Subargs.Add(subarg);
+            write.Words("Enter -contains value (Press enter to skip): ");
+            string? subarg = Console.ReadLine();
+
+            if (subarg == null || subarg == string.Empty)
+            {
+                keepPrompting = false;
+            }
+            else
+            {
+                arg.Subargs.Add(subarg);
+            }
         }
-        else
+        
+        if (arg.Subargs.Count == 0)
         {
             write.WarningMessage("Empty -contains will select all lines");
         }
@@ -345,13 +357,31 @@ if (arguments.ContainsKey("-not"))
     if (arg.Subargs.Count < 1)
     {
         //write.ErrorMessageAndExit("Too few arguments in -not");
-        Console.Write("Enter text to match for -not: ");
-        string? subarg = Console.ReadLine();
-        if (subarg != null && subarg.Length > 0)
+
+        write.Line();
+        write.Line("Configuring -not, you will be prompted for additional inputs until you enter an empty value.", Cyan);
+        bool keepPrompting = true;
+        while (keepPrompting)
         {
-            arg.Subargs.Add(subarg);
+            write.Words("Enter -not value (Press enter to skip): ");
+            string? subarg = Console.ReadLine();
+
+            //foreach (char c in subarg.ToArray())
+            //{
+            //    Console.WriteLine($":{subarg} : {(int)c}");
+            //}
+
+            if (subarg == null || subarg == string.Empty)
+            {
+                keepPrompting = false;
+            }
+            else
+            {
+                arg.Subargs.Add(subarg);
+            }
         }
-        else
+
+        if (arg.Subargs.Count == 0)
         {
             write.WarningMessage("Empty -not entered, disabling the function.");
         }
@@ -424,7 +454,8 @@ if (arguments.ContainsKey("-split")) // split by a string, add newlines after sp
     if (arg.Subargs.Count < 1)
     {
         //write.ErrorMessageAndExit("Missing arguments in -split, expecting 'comma', 'tab', or character like ';' ");
-        Console.Write("Enter text to use for splitting, or a valid alias: ");
+        write.Line();
+        write.Line("Enter text to use for splitting, or a valid alias: ");
         string? subarg = Console.ReadLine();
         if (subarg != null && subarg.Length > 0)
         {
@@ -560,7 +591,8 @@ if (arguments.ContainsKey("-save"))
     if (arg.Subargs.Count < 1)
     {
         //write.ErrorMessageAndExit("Missing arguments in -save, expecting a file path");
-        Console.Write("Enter target file path: ");
+        write.Line();
+        write.Line("Enter target file path: ");
         string? fileinput = Console.ReadLine();
         if (fileinput != null && fileinput.Length > 0)
         {
