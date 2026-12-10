@@ -16,6 +16,7 @@ RegexOptions regexOptions = RegexOptions.IgnoreCase;
 StringComparison stringComparison = StringComparison.OrdinalIgnoreCase;
 bool highlightMatches = false;
 Write write = new Write();
+bool useNewLine = false;
 
 ConsoleColor White = ConsoleColor.White;
 //ConsoleColor Black = ConsoleColor.Black;
@@ -64,7 +65,7 @@ void ShowHelp()
     write.Line();
     write.Line(["Parameters marked with ", "+", " can take multiple strings"], [Gray, Cyan, Gray, Cyan]);
     write.Line("-contains and -not can be used in combination");
-    write.Line("Some arguments will prompt for input if enabled but missing a value. Use this if strings are hard 'escape' on the command line.");
+    write.Line("Some arguments will prompt for input if enabled, but missing a value. Use this if strings are hard 'escape' on the command line.");
 }
 
 // Build the arguments list
@@ -131,6 +132,11 @@ if (arguments.ContainsKey("-regex"))
 if (arguments.ContainsKey("-highlight"))
 {
     highlightMatches = true;
+}
+
+if (arguments.ContainsKey("-newline")) // add lines for extra readability
+{
+    useNewLine = true;
 }
 
 if (arguments.ContainsKey("-casesensitive"))
@@ -240,7 +246,7 @@ List<string> linesOut = linesArray.ToList();
 if (arguments.ContainsKey("-numbers"))
 {
     string newlineOption = "";
-    if (arguments.ContainsKey("-split") || arguments.ContainsKey("-newline"))
+    if (arguments.ContainsKey("-split") || useNewLine)
     {
         newlineOption = Environment.NewLine; // extra readability, add break after [nnn]. Since we're already adding newlines due to split or -newline
     }
@@ -437,8 +443,9 @@ if (arguments.ContainsKey("-not"))
     }
 }
 
-if (arguments.ContainsKey("-newline")) // add lines for extra readability
+if (useNewLine) // add lines for extra readability
 {
+    write.Line();
     for (int i = 0; i < linesOut.Count; i++)
     {
         linesOut[i] = linesOut[i] + Environment.NewLine; // adds newlines, but doesn't create extra entries in the list
