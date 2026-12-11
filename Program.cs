@@ -395,7 +395,6 @@ int CountOccurences(string line, string find, StringComparison stringComparison)
     int diff = originalLength - shorter.Length;
 
     int count = diff / find.Length;
-    write.WarningMessage($"Count: {originalLength} - {shorter.Length} = {diff} == {count}");
     return count;
 }
 
