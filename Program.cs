@@ -341,7 +341,7 @@ if (arguments.ContainsKey("-contains"))
     {
         int matchedSegments = 0;
         bool keep = false;
-        int matches = 0; // count the number of different matches per line, if the result is >1 in normal mode, or equal to the list in -matchall mode, keep the line.
+        int matches = 0; // count the number of different matches per line, if the result is >1 in normal mode, or equal to the segment count in -matchall mode, keep the line.
         foreach (string findthis in arg.Subargs)
         {
             if (useRegEx)
@@ -360,8 +360,8 @@ if (arguments.ContainsKey("-contains"))
                 var m = regex.Matches(line);
                 if (m.Count > 0)
                 {
-                    matches += m.Count;
-                    matchedSegments++;
+                    matches += m.Count; // total count of matches, can be multiple per segment per line if there are repeats
+                    matchedSegments++; // count if a segment is matched once, even if there are repetitions, used if ContainsMustMatch all is enabled
                 }
             }
             else // not using regex
@@ -373,20 +373,19 @@ if (arguments.ContainsKey("-contains"))
                 }
             }
         }
+
+        // decide if there are sufficient matches to keep the line
         if ((ContainsMustMatchAll == false && matches > 0) || (ContainsMustMatchAll && matchedSegments == arg.Subargs.Count))
         {
             keep = true;
-            //write.WarningMessage($"line: {line}");
-            //write.WarningMessage($"must match: {ContainsMustMatchAll}, matches {matches}, matched segments {matchedSegments}, subargs {arg.Subargs.Count}");
         }
         if (keep)
         {
             keepLines.Add(line);
+            linesMatched++; // line is fully matched
         }
         linesOut = keepLines;
-
-        if (keep) linesMatched++;
-        segmentsMatched += matches;
+        segmentsMatched += matches; // counts individual matches even when the line itself isn't successfully matched
     }
 }
 
