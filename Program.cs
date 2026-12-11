@@ -336,13 +336,14 @@ if (arguments.ContainsKey("-contains"))
 
     List<string> keepLines = [];
 
+    
     foreach (string line in linesOut)
     {
+        int matchedSegments = 0;
         bool keep = false;
         int matches = 0; // count the number of different matches per line, if the result is >1 in normal mode, or equal to the list in -matchall mode, keep the line.
         foreach (string findthis in arg.Subargs)
         {
-            
             if (useRegEx)
             {
                 Regex regex;
@@ -360,6 +361,7 @@ if (arguments.ContainsKey("-contains"))
                 if (m.Count > 0)
                 {
                     matches += m.Count;
+                    matchedSegments++;
                 }
             }
             else // not using regex
@@ -371,9 +373,11 @@ if (arguments.ContainsKey("-contains"))
                 }
             }
         }
-        if ((ContainsMustMatchAll == false && matches > 0) || (ContainsMustMatchAll && matches == arg.Subargs.Count))
+        if ((ContainsMustMatchAll == false && matches > 0) || (ContainsMustMatchAll && matchedSegments == arg.Subargs.Count))
         {
             keep = true;
+            //write.WarningMessage($"line: {line}");
+            //write.WarningMessage($"must match: {ContainsMustMatchAll}, matches {matches}, matched segments {matchedSegments}, subargs {arg.Subargs.Count}");
         }
         if (keep)
         {
@@ -381,7 +385,7 @@ if (arguments.ContainsKey("-contains"))
         }
         linesOut = keepLines;
 
-        if (matches > 0) linesMatched++;
+        if (keep) linesMatched++;
         segmentsMatched += matches;
     }
 }
