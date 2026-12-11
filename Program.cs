@@ -25,6 +25,11 @@ bool highlightMatches = false;
 Write write = new Write();
 bool useNewLine = false;
 
+int linesMatched = 0;
+int linesNotMatched = 0;
+int segmentsMatched = 0;
+int segmentsNotMatched = 0;
+
 ConsoleColor White = ConsoleColor.White;
 //ConsoleColor Black = ConsoleColor.Black;
 ConsoleColor Gray = ConsoleColor.Gray;
@@ -325,6 +330,7 @@ if (arguments.ContainsKey("-contains"))
         if (arg.Subargs.Count == 0)
         {
             write.WarningMessage("Empty -contains will select all lines");
+            arg.Subargs.Add("");
         }
     }
 
@@ -334,7 +340,7 @@ if (arguments.ContainsKey("-contains"))
     {
         bool keep = false;
         int matches = 0; // count the number of different matches per line, if the result is >1 in normal mode, or equal to the list in -matchall mode, keep the line.
-        foreach (string text in arg.Subargs)
+        foreach (string findthis in arg.Subargs)
         {
             
             if (useRegEx)
@@ -342,23 +348,26 @@ if (arguments.ContainsKey("-contains"))
                 Regex regex;
                 try
                 {
-                    regex = new Regex(text, regexOptions);
+                    regex = new Regex(findthis, regexOptions);
                 }
                 catch (Exception ex)
                 {
                     write.ErrorMessageAndExit($"Regex error: {ex.Message}");
                     break;
                 }
-                if (regex.IsMatch(line))
+                //if (regex.IsMatch(line))
+                var m = regex.Matches(line);
+                if (m.Count > 0)
                 {
-                    matches++;
+                    matches += m.Count;
                 }
             }
-            else
+            else // not using regex
             {
-                if (line.Contains(text, stringComparison))
+                if (line.Contains(findthis, stringComparison))
                 {
-                    matches++;
+                    matches += CountOccurences(line, findthis, stringComparison);
+                    //matches++;
                 }
             }
         }
@@ -371,9 +380,24 @@ if (arguments.ContainsKey("-contains"))
             keepLines.Add(line);
         }
         linesOut = keepLines;
+
+        if (matches > 0) linesMatched++;
+        segmentsMatched += matches;
     }
 }
 
+int CountOccurences(string line, string find, StringComparison stringComparison)
+{
+    // https://stackoverflow.com/questions/541954/how-to-count-occurrences-of-a-char-string-within-a-string
+    // count how many times a needle is found within a haystack by weighing the difference after the needles have been removed
+    int originalLength = line.Length;
+    string shorter = line.Replace(find, "", stringComparison);
+    int diff = originalLength - shorter.Length;
+
+    int count = diff / find.Length;
+    write.WarningMessage($"Count: {originalLength} - {shorter.Length} = {diff} == {count}");
+    return count;
+}
 
 if (arguments.ContainsKey("-not"))
 {
@@ -419,14 +443,14 @@ if (arguments.ContainsKey("-not"))
         {
             bool keep = true;
             int matches = 0;
-            foreach (string text in arg.Subargs)
+            foreach (string findthis in arg.Subargs)
             {
                 if (useRegEx)
                 {
                     Regex regex;
                     try
                     {
-                        regex = new Regex(text, regexOptions);
+                        regex = new Regex(findthis, regexOptions);
                     }
                     catch (Exception ex)
                     {
@@ -437,15 +461,19 @@ if (arguments.ContainsKey("-not"))
                     if (regex.IsMatch(line))
                     {
                         matches++;
+                        
                     }
                 }
-                else
+                else // not using regex
                 {
-                    if (line.Contains(text, stringComparison))
+                    if (line.Contains(findthis, stringComparison))
                     {
-                        matches++;
+                        //matches++;
+                        matches += CountOccurences(line, findthis, stringComparison);
                     }
                 }
+                if (matches > 0) linesNotMatched++;
+                segmentsNotMatched += matches;
             }
 
             if (matches > 0)
@@ -608,6 +636,18 @@ foreach (string line in linesOut)
         Console.WriteLine(line);
     }
 }
+
+if (arguments.ContainsKey("-count"))
+{
+    write.Line();
+    write.Line(["Lines matched -contains: ", $"{linesMatched}"], [Gray, White]);
+    write.Line([$"Total matches -contains: ", $"{segmentsMatched}"], [Gray, White]);
+    write.Line([$"Lines matched -not (after -contains filtering): ",$"{linesNotMatched}"], [Gray, White]);
+    write.Line([$"Total matches -not (after -contains filtering): ",$"{segmentsNotMatched}"], [Gray, White]);
+    write.Line([$"Selected ",$"{linesOut.Count}"," lines of out of the original ",$"{linesArray.Length}"], [Gray, Cyan, Gray, White]);
+    write.Line();
+}
+
 
 // Save output to file ---------------------------------------------
 if (arguments.ContainsKey("-save"))
