@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Text;
-
-namespace FindLines
+﻿namespace FindLines
 {
     public class MatchSegment(string text, int start, int length, bool isMatch)
     {

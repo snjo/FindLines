@@ -1,10 +1,6 @@
 ﻿using FindLines;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
-using static System.Net.Mime.MediaTypeNames;
 
 Encoding inEncoding = Encoding.UTF8;
 Encoding outEncoding = Encoding.UTF8;
@@ -12,9 +8,6 @@ Encoding outEncoding = Encoding.UTF8;
 // if launched from GUI/explorer, the cursor will be at 0,0, therefore the program should wait for a keypress before closing
 // will also trigger if the user does "cls & findlines" from cmd, but that's unlikely
 bool shouldPause = (System.Console.CursorTop == 0 && System.Console.CursorLeft == 0);
-
-//Console.WriteLine($"Cursor: {System.Console.CursorTop}, { System.Console.CursorLeft} - Pause {shouldPause}");
-//Console.ReadKey();
 
 bool useRegEx = false;
 string sourcefile = "";
@@ -67,23 +60,23 @@ void ShowHelp()
 {
     write.Line("Searches for text strings in a file, with regex support");
     write.Line();
-    write.Line(["FINDLINES ", "-file ", "FILE ","-contains ","\"TEXT\" [\"TEXT\"] ","(other arguments)"], [White,Cyan,Blue,Cyan,Blue,DarkGray]);
-    write.Line(["FINDLINES ", "-file ", "FILE ","-not ","\"TEXT\" [\"TEXT\"] ","(other arguments)"],[White, Cyan, Blue, Cyan, Blue, DarkGray]);
-    write.Line(["FINDLINES ", "-file ", "FILE ", "-contains ", "\"TEXT\" ","-not ","\"TEXT\" ", "(other arguments)"], [White, Cyan, Blue, Cyan, Blue, Cyan, Blue, DarkGray]);
-    write.Line(["FINDLINES ", "-file -contains ", "(other arguments)"," (Will prompt for -file and -contains)"], [White, Cyan, DarkGray,Gray]);
-    write.Line(["FINDLINES ","FILE \"TEXT\""], [White, Blue]);
+    write.Line(["FINDLINES ", "-file ", "FILE ", "-contains ", "\"TEXT\" [\"TEXT\"] ", "(other arguments)"], [White, Cyan, Blue, Cyan, Blue, DarkGray]);
+    write.Line(["FINDLINES ", "-file ", "FILE ", "-not ", "\"TEXT\" [\"TEXT\"] ", "(other arguments)"], [White, Cyan, Blue, Cyan, Blue, DarkGray]);
+    write.Line(["FINDLINES ", "-file ", "FILE ", "-contains ", "\"TEXT\" ", "-not ", "\"TEXT\" ", "(other arguments)"], [White, Cyan, Blue, Cyan, Blue, Cyan, Blue, DarkGray]);
+    write.Line(["FINDLINES ", "-file -contains ", "(other arguments)", " (Will prompt for -file and -contains)"], [White, Cyan, DarkGray, Gray]);
+    write.Line(["FINDLINES ", "FILE \"TEXT\""], [White, Blue]);
     write.Line();
     write.Line(["-file ", "FILEPATH          ", "The file to read from"], [Cyan, Blue, Gray]);
     write.Line(["-save ", "FILEPATH          ", "Saves the selected lines to a file, using UTF-8"], [Cyan, Blue, Gray]);
     write.Line(["-regex                  ", "Use regular expressions to parse -contains and -not"], [Cyan, Gray]);
     write.Line(["-encoding ", "CODEPAGE      ", "Read source file using UTF8/Latin1/865..."], [Cyan, Blue, Gray]);
     write.Line(["-casesensitive          ", "Use strict case matching"], [Cyan, Gray]);
-    write.Line(["-contains ","\"aaa\" +       ", "Select all lines matching at least one of the arguments"], [Cyan, Blue, Gray]);
+    write.Line(["-contains ", "\"aaa\" +       ", "Select all lines matching at least one of the arguments"], [Cyan, Blue, Gray]);
     write.Line(["-matchall               ", "Lines must match all of the arguments when using -contains"], [Cyan, Gray]);
-    write.Line(["-not ","\"bbb\" +            ", "Shows all lines not matching any of the arguments"], [Cyan, Blue, Gray]);
+    write.Line(["-not ", "\"bbb\" +            ", "Shows all lines not matching any of the arguments"], [Cyan, Blue, Gray]);
     write.Line(["-numbers                ", "Show line numbers"], [Cyan, Gray]);
     write.Line(["-newline                ", "Separates each line found for ease of reading"], [Cyan, Gray]);
-    write.Line(["-split ","; ","[","k","]            ", "Splits each line by a string. Aliases: tab, space, quote, dash. Option k to keep the string before the newline"], [Cyan, Blue, DarkGray, Blue, DarkGray, Gray]);
+    write.Line(["-split ", "; ", "[", "k", "]            ", "Splits each line by a string. Aliases: tab, space, quote, dash. Option k to keep the string before the newline"], [Cyan, Blue, DarkGray, Blue, DarkGray, Gray]);
     write.Line(["-help                   ", "This page"], [Cyan, Gray]);
     write.Line();
     write.Line(["Parameters marked with ", "+", " can take multiple strings"], [Gray, Cyan, Gray, Cyan]);
@@ -115,7 +108,6 @@ for (int i = 0; i < args.Length; i++)
                     if (args[a].StartsWith(@"\-"))
                     {
                         args[a] = args[a][1..];
-                        //Console.WriteLine($"Escaped \\- to - in line {args[a]}");
                     }
                     newArg.Subargs.Add(args[a]);
                 }
@@ -226,7 +218,6 @@ if (arguments.ContainsKey("-encoding"))
     Argument arg = arguments["-encoding"];
     if (arg.Subargs.Count < 1)
     {
-        //write.ErrorMessageAndExit("Too few arguments in -encoding");
         write.Line();
         write.Line("Valid encodings: UFT8, Latin1, ASCII, Default or DOS codepage number like 865.", Cyan);
         write.Words("Enter encoding name or codepage number: ");
@@ -257,7 +248,6 @@ catch (Exception ex)
     write.ErrorMessageAndExit($"Error loading source file {sourcefile}\r\n{ex.Message}");
 }
 
-//Console.WriteLine($"Loaded {linesArray.Length} lines from source file {sourcefile}");
 if (linesArray.Length < 1)
 {
     write.ErrorMessageAndExit("No lines in source file, exiting");
@@ -280,7 +270,7 @@ if (arguments.ContainsKey("-numbers"))
 }
 
 // in case first argument is just the file name and the second is the string to match. This will only work with a single subargument for -contains
-if (arguments.ContainsKey("-contains") == false && arguments.ContainsKey("-not") == false) 
+if (arguments.ContainsKey("-contains") == false && arguments.ContainsKey("-not") == false)
 {
     if (args.Length <= 1)
     {
@@ -326,7 +316,7 @@ if (arguments.ContainsKey("-contains"))
                 arg.Subargs.Add(subarg);
             }
         }
-        
+
         if (arg.Subargs.Count == 0)
         {
             write.WarningMessage("Empty -contains will select all lines");
@@ -336,7 +326,7 @@ if (arguments.ContainsKey("-contains"))
 
     List<string> keepLines = [];
 
-    
+
     foreach (string line in linesOut)
     {
         int matchedSegments = 0;
@@ -356,7 +346,6 @@ if (arguments.ContainsKey("-contains"))
                     write.ErrorMessageAndExit($"Regex error: {ex.Message}");
                     break;
                 }
-                //if (regex.IsMatch(line))
                 var m = regex.Matches(line);
                 if (m.Count > 0)
                 {
@@ -406,8 +395,6 @@ if (arguments.ContainsKey("-not"))
     Argument arg = arguments["-not"];
     if (arg.Subargs.Count < 1)
     {
-        //write.ErrorMessageAndExit("Too few arguments in -not");
-
         write.Line();
         write.Line("Configuring -not, you will be prompted for additional inputs until you enter an empty value.", Cyan);
         bool keepPrompting = true;
@@ -415,11 +402,6 @@ if (arguments.ContainsKey("-not"))
         {
             write.Words("Enter -not value (Press enter to skip): ");
             string? subarg = Console.ReadLine();
-
-            //foreach (char c in subarg.ToArray())
-            //{
-            //    Console.WriteLine($":{subarg} : {(int)c}");
-            //}
 
             if (subarg == null || subarg == string.Empty)
             {
@@ -463,14 +445,13 @@ if (arguments.ContainsKey("-not"))
                     if (regex.IsMatch(line))
                     {
                         matches++;
-                        
+
                     }
                 }
                 else // not using regex
                 {
                     if (line.Contains(findthis, stringComparison))
                     {
-                        //matches++;
                         matches += CountOccurences(line, findthis, stringComparison);
                     }
                 }
@@ -508,7 +489,6 @@ if (arguments.ContainsKey("-split")) // split by a string, add newlines after sp
     Argument arg = arguments["-split"];
     if (arg.Subargs.Count < 1)
     {
-        //write.ErrorMessageAndExit("Missing arguments in -split, expecting 'comma', 'tab', or character like ';' ");
         write.Line();
         write.Line("Enter text to use for splitting, or a valid alias: ");
         string? subarg = Console.ReadLine();
@@ -557,14 +537,13 @@ List<MatchSegment> AssembleHighlight(string line, List<MatchSegment> matches)
         if (position < segment.Start)
         {
             int length = segment.Start - position;
-            Unmatched.Add(new MatchSegment(line.Substring(position,length),position,length,false));
+            Unmatched.Add(new MatchSegment(line.Substring(position, length), position, length, false));
         }
         position = segment.Start + segment.Length;
-        //write.Line($"   Segment {segment.Start} {segment.Length} : {segment.Text}");
     }
     if (position < line.Length)
     {
-        Unmatched.Add(new MatchSegment(line[position..],position, line.Length-position, false));
+        Unmatched.Add(new MatchSegment(line[position..], position, line.Length - position, false));
     }
     AllSegments.AddRange(matches);
     AllSegments.AddRange(Unmatched);
@@ -599,11 +578,10 @@ foreach (string line in linesOut)
                 foreach (Match match in matches)
                 {
                     matchSegments.Add(new MatchSegment(match.ToString(), match.Index, match.Length, true));
-                    //write.Line($"Match {match.ToString()} {match.Index} {match.Length}");
                 }
 
             }
-                
+
         }
         else
         {
@@ -615,21 +593,13 @@ foreach (string line in linesOut)
                     matchSegments.Add(new MatchSegment(line.Substring(index, segment.Length), index, segment.Length, true));
                 }
             }
-                
+
         }
-
-
-        //foreach (MatchSegment match in matchSegments)
-        //{
-        //    write.Line($"Match {match.Text} {match.Start} {match.Length}");
-        //}
 
         List<MatchSegment> allSegments = AssembleHighlight(line, matchSegments);
         foreach (MatchSegment segment in allSegments)
         {
-            //write.Words($"Segment: {segment.Start}, {segment.Length}, {segment.IsMatch}: {segment.Text}", segment.IsMatch?Yellow:White);
             write.Words(segment.Text, segment.IsMatch ? Yellow : Gray);
-            
         }
         Console.WriteLine();
     }
@@ -644,9 +614,9 @@ if (arguments.ContainsKey("-count"))
     write.Line();
     write.Line(["Lines matched -contains: ", $"{linesMatched}"], [Gray, White]);
     write.Line([$"Total matches -contains: ", $"{segmentsMatched}"], [Gray, White]);
-    write.Line([$"Lines matched -not (after -contains filtering): ",$"{linesNotMatched}"], [Gray, White]);
-    write.Line([$"Total matches -not (after -contains filtering): ",$"{segmentsNotMatched}"], [Gray, White]);
-    write.Line([$"Selected ",$"{linesOut.Count}"," lines of out of the original ",$"{linesArray.Length}"], [Gray, Cyan, Gray, White]);
+    write.Line([$"Lines matched -not (after -contains filtering): ", $"{linesNotMatched}"], [Gray, White]);
+    write.Line([$"Total matches -not (after -contains filtering): ", $"{segmentsNotMatched}"], [Gray, White]);
+    write.Line([$"Selected ", $"{linesOut.Count}", " lines of out of the original ", $"{linesArray.Length}"], [Gray, Cyan, Gray, White]);
     write.Line();
 }
 
@@ -657,7 +627,6 @@ if (arguments.ContainsKey("-save"))
     Argument arg = arguments["-save"];
     if (arg.Subargs.Count < 1)
     {
-        //write.ErrorMessageAndExit("Missing arguments in -save, expecting a file path");
         write.Line();
         write.Words("Enter target file path: ");
         string? fileinput = Console.ReadLine();
@@ -690,7 +659,7 @@ if (arguments.ContainsKey("-save"))
 
 
 
-    Encoding GetEncoding(string encodingName)
+Encoding GetEncoding(string encodingName)
 {
     switch (encodingName.ToLowerInvariant())
     {
