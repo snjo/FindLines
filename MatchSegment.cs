@@ -6,5 +6,6 @@
         public int Start = start;
         public int Length = length;
         public bool IsMatch = isMatch;
+        public int lineNumber;
     }
 }
