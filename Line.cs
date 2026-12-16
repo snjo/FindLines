@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace FindLines
+﻿namespace FindLines
 {
     public class Line (string text, int lineNumber, bool enabled)
     {

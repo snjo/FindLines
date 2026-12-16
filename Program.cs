@@ -264,8 +264,6 @@ if (linesArray.Length < 1)
     write.ErrorMessageAndExit("No lines in source file, exiting");
 }
 
-//List<string> linesOut = linesArray.ToList();
-
 for (int lineNumber = 0; lineNumber < linesArray.Length; lineNumber++)
 {
     linesOut.Add(new Line(linesArray[lineNumber], lineNumber+1, true));
@@ -279,10 +277,6 @@ if (arguments.ContainsKey("-numbers"))
     if (arguments.ContainsKey("-split") || useNewLine)
     {
         newlineOption = Environment.NewLine; // extra readability, add break after [nnn]. Since we're already adding newlines due to split or -newline
-    }
-    for (int i = 0; i < linesOut.Count; i++)
-    {
-        //linesOut[i] = $"[{i + 1}] " + newlineOption + linesOut[i]; // adding an extra space after [nnn], so slightly different than the DOS Find output
     }
 }
 
@@ -377,8 +371,6 @@ if (arguments.ContainsKey("-contains"))
                         ms.lineNumber = lineNumber;
                         possibleMatcheSegments.Add(ms);
                     }
-                    // TODO: Remove test:
-                    //write.Line($"matches: {m.Count} in {line}",Cyan);
                 }
             }
             else // not using regex
@@ -398,13 +390,11 @@ if (arguments.ContainsKey("-contains"))
         }
         if (keep)
         {
-            //keepLines.Add(line);
             linesMatched++; // line is fully matched
 
             MatchedSegments.AddRange(possibleMatcheSegments);
         }
         ln.Enabled = keep;
-        //linesOut = keepLines;
         segmentsMatched += matchCount; // counts individual matches even when the line itself isn't successfully matched
         lineNumber++;
     }
@@ -497,12 +487,7 @@ if (arguments.ContainsKey("-not"))
             {
                 keep = false;
             }
-            if (keep)
-            {
-                keepLines.Add(line);
-            }
             ln.Enabled = keep;
-            //linesOut = keepLines;
         }
     }
 }
@@ -674,7 +659,6 @@ if (outputMatchedSegments)
         segmentOutputSeparator = "-";
     }
 
-    //foreach (MatchSegment segment in MatchedSegments)
     string savedLine = "";
     for (int i = 0; i < MatchedSegments.Count; i++)
     {
@@ -711,7 +695,6 @@ if (outputMatchedSegments)
     {
         savedSegmentLines.Add(savedLine);
     }
-    //savedSegmentLines.Add(savedLine);
     write.Line();
 }
 
