@@ -1,4 +1,5 @@
 ﻿using FindLines;
+using System.IO.IsolatedStorage;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -765,7 +766,14 @@ if (outputMatchedLines)
         }
         else
         {
-            Console.WriteLine(line);
+            if (ln.Enabled)
+            {
+                write.Line(line, Gray);
+            }
+            else if (ln.Enabled == false && outputAllLines)
+            {
+                write.Line(line, DarkGray);
+            }
         }
     }
 }
