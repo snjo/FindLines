@@ -10,9 +10,10 @@ Encoding outEncoding = Encoding.UTF8;
 bool shouldPause = (System.Console.CursorTop == 0 && System.Console.CursorLeft == 0);
 bool outputMatchedLines = true;
 bool outputMatchedSegments = false;
+bool outputAllLines = false;
 string segmentOutputSeparator = ", ";
 bool showLineNumbers = false;
-
+List<Line> linesOut = [];
 bool useRegEx = false;
 string sourcefile = "";
 
@@ -81,9 +82,12 @@ void ShowHelp()
     write.Line(["-not ", "\"bbb\" +            ", "Shows all lines not matching any of the arguments"], [Cyan, Blue, Gray]);
     write.Line(["-numbers                ", "Show line numbers"], [Cyan, Gray]);
     write.Line(["-newline                ", "Separates each line found for ease of reading"], [Cyan, Gray]);
-    write.Line(["-output ", "[","lines","] [","segments","] [","\"separator\"","]  "], [Cyan, DarkGray, Blue, DarkGray, Blue, DarkGray, Blue, DarkGray, Gray]);
-    write.Line("                        Console output, segment extracts only matched text per line. Separator sets the string between matches. Separator aliases: tab, enter, quote", Gray);
     write.Line(["-split ", "; ", "[", "k", "]            ", "Splits each line by a string. Aliases: tab, space, quote, dash. Option k to keep the string before the newline"], [Cyan, Blue, DarkGray, Blue, DarkGray, Gray]);
+    write.Line(["-output ", "[", "all", "] [", "lines", "] [", "segments", "] [", "\"separator\"", "]  "], [Cyan, DarkGray, Blue, DarkGray, Blue, DarkGray, Blue, DarkGray, Blue, DarkGray, Gray]);
+    write.Line(["                        ", "'all'", " shows all lines, dims unmatched lines (these are not output to -save). "],[Gray, Cyan, Gray]);
+    write.Line(["                        ", "'lines'", " is the default output, showing the full line that has matches"], [Gray, Cyan, Gray]);
+    write.Line(["                        ", "'segment'", " extracts only matched text per line. "], [Gray, Cyan, Gray]);
+    write.Line(["                        ", "'separator'", " sets the string between matches. Separator aliases: tab, enter, quote"], [Gray, Cyan, Gray]);
     write.Line(["-help                   ", "This page"], [Cyan, Gray]);
     write.Line();
     write.Line(["Parameters marked with ", "+", " can take multiple strings"], [Gray, Cyan, Gray, Cyan]);
@@ -260,7 +264,12 @@ if (linesArray.Length < 1)
     write.ErrorMessageAndExit("No lines in source file, exiting");
 }
 
-List<string> linesOut = linesArray.ToList();
+//List<string> linesOut = linesArray.ToList();
+
+for (int lineNumber = 0; lineNumber < linesArray.Length; lineNumber++)
+{
+    linesOut.Add(new Line(linesArray[lineNumber], lineNumber+1, true));
+}
 
 
 if (arguments.ContainsKey("-numbers"))
@@ -273,7 +282,7 @@ if (arguments.ContainsKey("-numbers"))
     }
     for (int i = 0; i < linesOut.Count; i++)
     {
-        linesOut[i] = $"[{i + 1}] " + newlineOption + linesOut[i]; // adding an extra space after [nnn], so slightly different than the DOS Find output
+        //linesOut[i] = $"[{i + 1}] " + newlineOption + linesOut[i]; // adding an extra space after [nnn], so slightly different than the DOS Find output
     }
 }
 
@@ -336,8 +345,9 @@ if (arguments.ContainsKey("-contains"))
 
     int lineNumber = 1; // 1-based index for user facing numbering
     
-    foreach (string line in linesOut)
+    foreach (Line ln in linesOut)
     {
+        string line = ln.Text;
         List<MatchSegment> possibleMatcheSegments = [];
         int matchedSegmentCount = 0;
         bool keep = false;
@@ -388,12 +398,13 @@ if (arguments.ContainsKey("-contains"))
         }
         if (keep)
         {
-            keepLines.Add(line);
+            //keepLines.Add(line);
             linesMatched++; // line is fully matched
 
             MatchedSegments.AddRange(possibleMatcheSegments);
         }
-        linesOut = keepLines;
+        ln.Enabled = keep;
+        //linesOut = keepLines;
         segmentsMatched += matchCount; // counts individual matches even when the line itself isn't successfully matched
         lineNumber++;
     }
@@ -445,8 +456,9 @@ if (arguments.ContainsKey("-not"))
     {
         List<string> keepLines = [];
 
-        foreach (string line in linesOut)
+        foreach (Line ln in linesOut)
         {
+            string line = ln.Text;
             bool keep = true;
             int matches = 0;
             foreach (string findthis in arg.Subargs)
@@ -489,7 +501,8 @@ if (arguments.ContainsKey("-not"))
             {
                 keepLines.Add(line);
             }
-            linesOut = keepLines;
+            ln.Enabled = keep;
+            //linesOut = keepLines;
         }
     }
 }
@@ -499,7 +512,7 @@ if (useNewLine) // add lines for extra readability
     write.Line();
     for (int i = 0; i < linesOut.Count; i++)
     {
-        linesOut[i] = linesOut[i] + Environment.NewLine; // adds newlines, but doesn't create extra entries in the list
+        linesOut[i].Text = linesOut[i].Text + Environment.NewLine; // adds newlines, but doesn't create extra entries in the list
     }
 }
 
@@ -537,11 +550,11 @@ if (arguments.ContainsKey("-split")) // split by a string, add newlines after sp
             splitter = ConvertCharacterNames(splitter);
             if (keepSplitterText)
             {
-                linesOut[i] = linesOut[i].Replace(splitter, splitter + Environment.NewLine);
+                linesOut[i].Text = linesOut[i].Text.Replace(splitter, splitter + Environment.NewLine);
             }
             else
             {
-                linesOut[i] = linesOut[i].Replace(splitter, Environment.NewLine);
+                linesOut[i].Text = linesOut[i].Text.Replace(splitter, Environment.NewLine);
             }
         }
     }
@@ -603,6 +616,7 @@ if (arguments.ContainsKey("-output"))
     {
         outputMatchedLines = GetConfirmation("Output all matched lines? (Y/N): ", White);
         outputMatchedSegments = GetConfirmation("Output matched segments? (Y/N): ", White);
+        outputAllLines = GetConfirmation("Output all lines and dim disabled", White);
         if (outputMatchedSegments)
         {
             write.Words("Input separator between segments: ");
@@ -621,6 +635,11 @@ if (arguments.ContainsKey("-output"))
             else if (subarg.Equals("lines", StringComparison.OrdinalIgnoreCase)) outputMatchedLines = true;
             else if (subarg.Equals("segment", StringComparison.OrdinalIgnoreCase)) outputMatchedSegments = true;
             else if (subarg.Equals("segments", StringComparison.OrdinalIgnoreCase)) outputMatchedSegments = true;
+            else if (subarg.Equals("all", StringComparison.OrdinalIgnoreCase))
+            {
+                outputMatchedLines = true;
+                outputAllLines = true;
+            }
             else segmentOutputSeparator = subarg;
         }
     }
@@ -633,9 +652,11 @@ else
 
 // Output selected lines to console --------------------------------
 
+List<string> savedSegmentLines = [];
+
 if (outputMatchedSegments)
 {
-    int lastLine = 1;
+    int lastLine = 0;
     if (segmentOutputSeparator.Equals("tab", StringComparison.OrdinalIgnoreCase))
     {
         segmentOutputSeparator = "\t";
@@ -652,28 +673,58 @@ if (outputMatchedSegments)
     {
         segmentOutputSeparator = "-";
     }
-    foreach (MatchSegment segment in MatchedSegments)
+
+    //foreach (MatchSegment segment in MatchedSegments)
+    string savedLine = "";
+    for (int i = 0; i < MatchedSegments.Count; i++)
     {
+        MatchSegment segment = MatchedSegments[i];
         if (segment.IsMatch == false) continue;
+        
         if (segment.lineNumber > lastLine)
         {
             lastLine = segment.lineNumber;
             write.Line();
+            savedSegmentLines.Add(savedLine); // new line starting, save the previous
+            savedLine = "";
             if (showLineNumbers)
             {
-                write.Words($"[{segment.lineNumber}] ", DarkGray);
+                string numberText = $"[{segment.lineNumber}] ";
+                write.Words(numberText, DarkGray);
+                savedLine += numberText;
             }
         }
-        write.Words(segment.Text + segmentOutputSeparator);
-    }
-    write.Line();
 
+        write.Words(segment.Text, White);
+        savedLine += segment.Text;
+
+        if (i < MatchedSegments.Count - 1) // only try if it's not the last segment overall
+        {
+            if (MatchedSegments[i + 1].lineNumber == segment.lineNumber) // only output separator if the next segment is on the same line
+            {
+                write.Words(segmentOutputSeparator, DarkGray);
+                savedLine += segmentOutputSeparator;
+            }
+        }
+    }
+    if (savedLine != "") // add the last line
+    {
+        savedSegmentLines.Add(savedLine);
+    }
+    //savedSegmentLines.Add(savedLine);
+    write.Line();
 }
 
 if (outputMatchedLines)
 {
-    foreach (string line in linesOut)
+    foreach (Line ln in linesOut)
     {
+        if (ln.Enabled == false && outputAllLines == false) continue;
+        if (showLineNumbers)
+        {
+            write.Words($"[{ln.LineNumber}] ", DarkGray);
+        }
+        string line = ln.Text;
         if (highlightMatches && arguments.ContainsKey("-contains"))
         {
             Argument arg = arguments["-contains"];
@@ -715,10 +766,17 @@ if (outputMatchedLines)
 
             }
 
-            List<MatchSegment> allSegments = AssembleHighlight(line, matchSegments);
-            foreach (MatchSegment segment in allSegments)
+            if (ln.Enabled)
             {
-                write.Words(segment.Text, segment.IsMatch ? Yellow : Gray);
+                List<MatchSegment> allSegments = AssembleHighlight(line, matchSegments);
+                foreach (MatchSegment segment in allSegments)
+                {
+                    write.Words(segment.Text, segment.IsMatch ? Yellow : Gray);
+                }
+            }
+            else
+            {
+                write.Words(line, DarkGray);
             }
             Console.WriteLine();
         }
@@ -740,7 +798,6 @@ if (arguments.ContainsKey("-count"))
     write.Line();
 }
 
-
 // Save output to file ---------------------------------------------
 if (arguments.ContainsKey("-save"))
 {
@@ -761,7 +818,22 @@ if (arguments.ContainsKey("-save"))
         file = Path.GetFullPath(file);
         try
         {
-            File.WriteAllLines(file, linesOut);
+            if (outputMatchedSegments && !outputMatchedLines)
+            {
+                File.WriteAllLines(file, savedSegmentLines);
+            }
+            else
+            {
+                if (showLineNumbers)
+                {
+                    File.WriteAllLines(file, linesOut.Where(x => x.Enabled).Select(x => x.NumberedText));
+                }
+                else
+                {
+                    File.WriteAllLines(file, linesOut.Where(x => x.Enabled).Select(x => x.Text));
+                }
+            }
+
             write.Line();
             write.Line($"Output saved to: {file}");
         }
