@@ -30,16 +30,18 @@ int segmentsMatched = 0;
 int segmentsNotMatched = 0;
 List<MatchSegment> MatchedSegments = [];
 
+#pragma warning disable CS0219 // Variable is assigned but its value is never used
 ConsoleColor White = ConsoleColor.White;
-//ConsoleColor Black = ConsoleColor.Black;
+ConsoleColor Black = ConsoleColor.Black;
 ConsoleColor Gray = ConsoleColor.Gray;
 ConsoleColor DarkGray = ConsoleColor.DarkGray;
-//ConsoleColor Red = ConsoleColor.Red;
+ConsoleColor Red = ConsoleColor.Red;
 ConsoleColor Yellow = ConsoleColor.Yellow;
 ConsoleColor Cyan = ConsoleColor.Cyan;
-//ConsoleColor Green = ConsoleColor.Green;
-//ConsoleColor Magenta = ConsoleColor.Magenta;
+ConsoleColor Green = ConsoleColor.Green;
+ConsoleColor Magenta = ConsoleColor.Magenta;
 ConsoleColor Blue = ConsoleColor.Blue;
+#pragma warning restore CS0219 // Variable is assigned but its value is never used
 
 void ShowHelpAndExit()
 {
@@ -87,7 +89,7 @@ void ShowHelp()
     write.Line(["-output ", "[", "all", "] [", "lines", "] [", "segments", "] [", "\"separator\"", "]  "], [Cyan, DarkGray, Blue, DarkGray, Blue, DarkGray, Blue, DarkGray, Blue, DarkGray, Gray]);
     write.Line(["                        ", "'all'", " shows all lines, dims unmatched lines (these are not output to -save). "],[Gray, Cyan, Gray]);
     write.Line(["                        ", "'lines'", " is the default output, showing the full line that has matches"], [Gray, Cyan, Gray]);
-    write.Line(["                        ", "'segment'", " extracts only matched text per line. "], [Gray, Cyan, Gray]);
+    write.Line(["                        ", "'segment'", " extracts only matched text per line. ","Requires -regex"], [Gray, Cyan, Gray, Magenta]);
     write.Line(["                        ", "'separator'", " sets the string between matches. Separator aliases: tab, enter, quote"], [Gray, Cyan, Gray]);
     write.Line(["-help                   ", "This page"], [Cyan, Gray]);
     write.Line();
@@ -653,6 +655,10 @@ List<string> savedSegmentLines = [];
 
 if (outputMatchedSegments)
 {
+    if (useRegEx == false)
+    {
+        write.WarningMessage("Output 'segments' enabled, but -regex is not enabled. Can't list segments. Enable -regex and try again");
+    }
     int lastLine = 0;
     if (segmentOutputSeparator.Equals("tab", StringComparison.OrdinalIgnoreCase))
     {
@@ -688,6 +694,10 @@ if (outputMatchedSegments)
             {
                 string numberText = $"[{segment.lineNumber}] ";
                 write.Words(numberText, DarkGray);
+                if (useNewLine)
+                {
+                    write.Line();
+                }
                 savedLine += numberText;
             }
         }
@@ -719,6 +729,10 @@ if (outputMatchedLines)
         if (showLineNumbers)
         {
             write.Words($"[{ln.LineNumber}] ", DarkGray);
+            if (useNewLine)
+            {
+                write.Line();
+            }
         }
         string line = ln.Text;
         if (highlightMatches && arguments.ContainsKey("-contains"))
