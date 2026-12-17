@@ -368,8 +368,10 @@ if (arguments.ContainsKey("-contains"))
                     matchedSegmentCount++; // count if a segment is matched once, even if there are repetitions, used if ContainsMustMatch all is enabled
                     foreach (Match seg in matches)
                     {
-                        MatchSegment ms = new MatchSegment(line.Substring(seg.Index,seg.Length), seg.Index, seg.Length, true);
-                        ms.lineNumber = lineNumber;
+                        MatchSegment ms = new MatchSegment(line.Substring(seg.Index, seg.Length), seg.Index, seg.Length, true)
+                        {
+                            lineNumber = lineNumber
+                        };
                         possibleMatcheSegments.Add(ms);
                     }
                 }
@@ -379,12 +381,18 @@ if (arguments.ContainsKey("-contains"))
                 if (line.Contains(findthis, stringComparison))
                 {
                     matchCount += CountOccurences(line, findthis, stringComparison);
+                    matchedSegmentCount++;
                     //matches++;
                 }
             }
         }
 
         // decide if there are sufficient matches to keep the line
+        //if (matchCount > 0)
+        //{
+        //    write.WarningMessage($"Lines {lineNumber} Matches: {matchCount}");
+        //}
+
         if ((ContainsMustMatchAll == false && matchCount > 0) || (ContainsMustMatchAll && matchedSegmentCount == arg.Subargs.Count))
         {
             keep = true;
@@ -488,7 +496,10 @@ if (arguments.ContainsKey("-not"))
             {
                 keep = false;
             }
-            ln.Enabled = keep;
+            if (ln.Enabled)
+            {
+                ln.Enabled = keep;
+            }
         }
     }
 }
@@ -785,7 +796,7 @@ if (arguments.ContainsKey("-count"))
     write.Line([$"Total matches -contains: ", $"{segmentsMatched}"], [Gray, White]);
     write.Line([$"Lines matched -not (after -contains filtering): ", $"{linesNotMatched}"], [Gray, White]);
     write.Line([$"Total matches -not (after -contains filtering): ", $"{segmentsNotMatched}"], [Gray, White]);
-    write.Line([$"Selected ", $"{linesOut.Count}", " lines of out of the original ", $"{linesArray.Length}"], [Gray, Cyan, Gray, White]);
+    write.Line([$"Selected ", $"{linesOut.Where(x => x.Enabled).Count()}", " lines of out of the original ", $"{linesArray.Length}"], [Gray, Cyan, Gray, White]);
     write.Line();
 }
 
