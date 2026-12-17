@@ -77,25 +77,27 @@ void ShowHelp()
     write.Line(["FINDLINES ", "-file -contains ", "(other arguments)", " (Will prompt for -file and -contains)"], [White, Cyan, DarkGray, Gray]);
     write.Line(["FINDLINES ", "FILE \"TEXT\""], [White, Blue]);
     write.Line();
-    write.Line(["-file ", "FILEPATH          ", "The file to read from"], [Cyan, Blue, Gray]);
-    write.Line(["-save ", "FILEPATH          ", "Saves the selected lines to a file, using UTF-8"], [Cyan, Blue, Gray]);
-    write.Line(["-regex                  ", "Use regular expressions to parse -contains and -not"], [Cyan, Gray]);
-    write.Line(["-encoding ", "CODEPAGE      ", "Read source file using UTF8/Latin1/865..."], [Cyan, Blue, Gray]);
-    write.Line(["-casesensitive          ", "Use strict case matching"], [Cyan, Gray]);
-    write.Line(["-contains ", "\"aaa\" +       ", "Select all lines matching at least one of the arguments"], [Cyan, Blue, Gray]);
-    write.Line(["-matchall               ", "Lines must match all of the arguments when using -contains"], [Cyan, Gray]);
-    write.Line(["-not ", "\"bbb\" +            ", "Shows all lines not matching any of the arguments"], [Cyan, Blue, Gray]);
-    write.Line(["-numbers                ", "Show line numbers"], [Cyan, Gray]);
-    write.Line(["-newline                ", "Separates each line found for ease of reading"], [Cyan, Gray]);
-    write.Line(["-split ", "; ", "[", "k", "]            ", "Splits each line by a string. Aliases: tab, space, quote, dash. Option k to keep the string before the newline"], [Cyan, Blue, DarkGray, Blue, DarkGray, Gray]);
-    write.Line(["-output ", "[", "all", "] [", "lines", "] [", "segments", "] [", "\"separator\"", "]  "], [Cyan, DarkGray, Blue, DarkGray, Blue, DarkGray, Blue, DarkGray, Blue, DarkGray, Gray]);
-    write.Line(["                        ", "'all'", " shows all lines, dims unmatched lines (these are not output to -save). "],[Gray, Cyan, Gray]);
-    write.Line(["                        ", "'lines'", " is the default output, showing the full line that has matches"], [Gray, Cyan, Gray]);
-    write.Line(["                        ", "'segment'", " extracts only matched text per line. ","Requires -regex"], [Gray, Cyan, Gray, Magenta]);
-    write.Line(["                        ", "'separator'", " sets the string between matches. Separator aliases: tab, enter, quote"], [Gray, Cyan, Gray]);
-    write.Line(["-promptcon              ", "Prompt for -contains values even if some values have been added"], [Cyan, Gray]);
-    write.Line(["-promptnot              ", "Prompt for -not values even if some values have been added"], [Cyan, Gray]);
-    write.Line(["-help                   ", "This page"], [Cyan, Gray]);
+    write.Line( "ALIAS COMMAND VALUES         DESCRIPTION", DarkGray);
+    write.Line(["-f   -file ", "FILEPATH          ", "The file to read from"], [Cyan, Blue, Gray]);
+    write.Line(["-s   -save ", "FILEPATH          ", "Saves the selected lines to a file, using UTF-8"], [Cyan, Blue, Gray]);
+    write.Line(["-r   -regex                  ", "Use regular expressions to parse -contains and -not"], [Cyan, Gray]);
+    write.Line(["-e   -encoding ", "CODEPAGE      ", "Read source file using UTF8/Latin1/865..."], [Cyan, Blue, Gray]);
+    write.Line(["-cs  -casesensitive          ", "Use strict case matching"], [Cyan, Gray]);
+    write.Line(["-c   -contains ", "\"aaa\" +       ", "Select all lines matching at least one of the arguments"], [Cyan, Blue, Gray]);
+    write.Line(["-m   -matchall               ", "Lines must match all of the arguments when using -contains"], [Cyan, Gray]);
+    write.Line(["-n   -not ", "\"bbb\" +            ", "Shows all lines not matching any of the arguments"], [Cyan, Blue, Gray]);
+    write.Line(["-nu  -numbers                ", "Show line numbers"], [Cyan, Gray]);
+    write.Line(["-nl  -newline                ", "Separates each line found for ease of reading"], [Cyan, Gray]);
+    write.Line(["-sp  -split ", "; ", "[", "k", "]            ", "Splits each line by a string. Aliases: tab, space, quote, dash."], [Cyan, Blue, DarkGray, Blue, DarkGray, Gray]);
+    write.Line("                              Option k to keep the string before the newline", Gray);
+    write.Line(["-o   -output ", "[", "all", "] [", "lines", "] [", "segments", "] [", "\"separator\"", "]  "], [Cyan, DarkGray, Blue, DarkGray, Blue, DarkGray, Blue, DarkGray, Blue, DarkGray, Gray]);
+    write.Line(["                             ", "'all'", " shows all lines, dims unmatched lines (these are not output to -save). "],[Gray, Cyan, Gray]);
+    write.Line(["                             ", "'lines'", " is the default output, showing the full line that has matches"], [Gray, Cyan, Gray]);
+    write.Line(["                             ", "'segment'", " extracts only matched text per line. ","Requires -regex"], [Gray, Cyan, Gray, Magenta]);
+    write.Line(["                             ", "'separator'", " sets the string between matches. Separator aliases: tab, enter, quote"], [Gray, Cyan, Gray]);
+    write.Line(["-pc  -promptcon              ", "Prompt for -contains values even if some values have been added"], [Cyan, Gray]);
+    write.Line(["-pn  -promptnot              ", "Prompt for -not values even if some values have been added"], [Cyan, Gray]);
+    write.Line(["-h   -help                   ", "This page"], [Cyan, Gray]);
     write.Line();
     write.Line(["Parameters marked with ", "+", " can take multiple strings"], [Gray, Cyan, Gray, Cyan]);
     write.Line("-contains and -not can be used in combination");
@@ -105,12 +107,46 @@ void ShowHelp()
 // Build the arguments list
 
 Dictionary<string, Argument> arguments = [];
+Dictionary<string, string> aliases = [];
+aliases.Add("-f", "-file");
+aliases.Add("-fi", "-file");
+aliases.Add("-s", "-save");
+aliases.Add("-sa", "-save");
+aliases.Add("-r", "-regex");
+aliases.Add("-re", "-regex");
+aliases.Add("-e", "-encoding");
+aliases.Add("-en", "-encoding");
+aliases.Add("-cs", "-casesensitive");
+aliases.Add("-c", "-contains");
+aliases.Add("-co", "-contains");
+aliases.Add("-m", "-matchall");
+aliases.Add("-ma", "-matchall");
+aliases.Add("-n", "-not");
+aliases.Add("-no", "-not");
+aliases.Add("-nu", "-numbers");
+aliases.Add("-nl", "-newline");
+aliases.Add("-sp", "-split");
+aliases.Add("-o", "-output");
+aliases.Add("-ou", "-output");
+aliases.Add("-pc", "-promptcon");
+aliases.Add("-h", "-help");
+aliases.Add("-he", "-help");
+aliases.Add("-?", "-help");
 
 for (int i = 0; i < args.Length; i++)
 {
     string arg = args[i].ToLower();
     if (arg.StartsWith("-"))
     {
+        if (aliases.TryGetValue(arg, out string? value))
+        {
+            //Console.WriteLine($"Replace argument {arg} with {value}");
+            arg = value;
+        }
+        else
+        {
+            Console.WriteLine($"No alias for {arg}");
+        }
         Argument newArg = new(arg);
         if (arguments.ContainsKey(arg))
         {
