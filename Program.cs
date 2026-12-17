@@ -676,6 +676,7 @@ if (outputMatchedSegments)
     {
         MatchSegment segment = MatchedSegments[i];
         if (segment.IsMatch == false) continue;
+        if (linesOut[segment.lineNumber-1].Enabled == false) continue; // segment is in the list, but has been disabled by -not later
         
         if (segment.lineNumber > lastLine)
         {
