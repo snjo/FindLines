@@ -17,6 +17,8 @@ bool showLineNumbers = false;
 List<Line> linesOut = [];
 bool useRegEx = false;
 string sourcefile = "";
+bool promptForContains = false;
+bool promptForNot = false;
 
 RegexOptions regexOptions = RegexOptions.IgnoreCase;
 StringComparison stringComparison = StringComparison.OrdinalIgnoreCase;
@@ -91,6 +93,8 @@ void ShowHelp()
     write.Line(["                        ", "'lines'", " is the default output, showing the full line that has matches"], [Gray, Cyan, Gray]);
     write.Line(["                        ", "'segment'", " extracts only matched text per line. ","Requires -regex"], [Gray, Cyan, Gray, Magenta]);
     write.Line(["                        ", "'separator'", " sets the string between matches. Separator aliases: tab, enter, quote"], [Gray, Cyan, Gray]);
+    write.Line(["-promptcon              ", "Prompt for -contains values even if some values have been added"], [Cyan, Gray]);
+    write.Line(["-promptnot              ", "Prompt for -not values even if some values have been added"], [Cyan, Gray]);
     write.Line(["-help                   ", "This page"], [Cyan, Gray]);
     write.Line();
     write.Line(["Parameters marked with ", "+", " can take multiple strings"], [Gray, Cyan, Gray, Cyan]);
@@ -161,6 +165,16 @@ if (arguments.ContainsKey("-regex"))
 if (arguments.ContainsKey("-highlight"))
 {
     highlightMatches = true;
+}
+
+if (arguments.ContainsKey("-promptcon"))
+{
+    promptForContains = true;
+}
+
+if (arguments.ContainsKey("-promptnot"))
+{
+    promptForNot = true;
 }
 
 if (arguments.ContainsKey("-newline")) // add lines for extra readability
@@ -307,29 +321,17 @@ if (arguments.ContainsKey("-contains") == false && arguments.ContainsKey("-not")
     }
 }
 
-
-if (arguments.ContainsKey("-contains"))
+bool useContains = (arguments.ContainsKey("-contains"));
+if (useContains || promptForContains)
 {
-    Argument arg = arguments["-contains"];
-    if (arg.Subargs.Count < 1)
+    if (useContains == false)
     {
-        write.Line();
-        write.Line("Configuring -contains, you will be prompted for additional inputs until you enter an empty value.", Cyan);
-        bool keepPrompting = true;
-        while (keepPrompting)
-        {
-            write.Words("Enter -contains value (Press enter to skip): ");
-            string? subarg = Console.ReadLine();
-
-            if (subarg == null || subarg == string.Empty)
-            {
-                keepPrompting = false;
-            }
-            else
-            {
-                arg.Subargs.Add(subarg);
-            }
-        }
+        arguments.Add("-contains", new("-contains"));
+    }
+    Argument arg = arguments["-contains"];
+    if (arg.Subargs.Count < 1 || promptForContains)
+    {
+        PrompForContains(write, Cyan, arg);
 
         if (arg.Subargs.Count == 0)
         {
@@ -424,10 +426,15 @@ int CountOccurences(string line, string find, StringComparison stringComparison)
     return count;
 }
 
-if (arguments.ContainsKey("-not"))
+bool useNot = arguments.ContainsKey("-not");
+if (useNot || promptForNot)
 {
+    if (useNot == false)
+    {
+        arguments.Add("-not", new("-not"));
+    }
     Argument arg = arguments["-not"];
-    if (arg.Subargs.Count < 1)
+    if (arg.Subargs.Count < 1 || promptForNot)
     {
         write.Line();
         write.Line("Configuring -not, you will be prompted for additional inputs until you enter an empty value.", Cyan);
@@ -614,8 +621,15 @@ if (arguments.ContainsKey("-output"))
     if (arg.Subargs.Count < 1)
     {
         outputMatchedLines = GetConfirmation("Output all matched lines? (Y/N): ", White);
-        outputMatchedSegments = GetConfirmation("Output matched segments? (Y/N): ", White);
-        outputAllLines = GetConfirmation("Output all lines and dim disabled", White);
+        if (useRegEx)
+        {
+            outputMatchedSegments = GetConfirmation("Output matched segments? (Y/N): ", White);
+        }
+        outputAllLines = GetConfirmation("Output all lines and dim disabled? (Y/N): ", White);
+        if (outputAllLines)
+        {
+            outputMatchedLines = true;
+        }
         if (outputMatchedSegments)
         {
             write.Words("Input separator between segments: ");
@@ -934,6 +948,27 @@ static string ConvertCharacterNames(string name)
             break;
     }
     return name;
+}
+
+static void PrompForContains(Write write, ConsoleColor Cyan, Argument arg)
+{
+    write.Line();
+    write.Line("Configuring -contains, you will be prompted for additional inputs until you enter an empty value.", Cyan);
+    bool keepPrompting = true;
+    while (keepPrompting)
+    {
+        write.Words("Enter -contains value (Press enter to skip): ");
+        string? subarg = Console.ReadLine();
+
+        if (subarg == null || subarg == string.Empty)
+        {
+            keepPrompting = false;
+        }
+        else
+        {
+            arg.Subargs.Add(subarg);
+        }
+    }
 }
 
 //if (shouldPause)
