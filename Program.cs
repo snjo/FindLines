@@ -6,6 +6,10 @@ using System.Text.RegularExpressions;
 Encoding inEncoding = Encoding.UTF8;
 Encoding outEncoding = Encoding.UTF8;
 
+Write write = new Write();
+
+
+
 // if launched from GUI/explorer, the cursor will be at 0,0, therefore the program should wait for a keypress before closing
 // will also trigger if the user does "cls & findlines" from cmd, but that's unlikely
 bool shouldPause = (System.Console.CursorTop == 0 && System.Console.CursorLeft == 0);
@@ -23,7 +27,7 @@ bool promptForNot = false;
 RegexOptions regexOptions = RegexOptions.IgnoreCase;
 StringComparison stringComparison = StringComparison.OrdinalIgnoreCase;
 bool highlightMatches = false;
-Write write = new Write();
+
 bool useNewLine = false;
 
 int linesMatched = 0;
@@ -87,6 +91,7 @@ void ShowHelp()
     write.Line(["-m   -matchall               ", "Lines must match all of the arguments when using -contains"], [Cyan, Gray]);
     write.Line(["-n   -not ", "\"bbb\" +            ", "Shows all lines not matching any of the arguments"], [Cyan, Blue, Gray]);
     write.Line(["-nu  -numbers                ", "Show line numbers"], [Cyan, Gray]);
+    write.Line(["-hl  -highlight              ", "Highlight matches in a line with ","yellow"], [Cyan, Gray, Yellow]);
     write.Line(["-nl  -newline                ", "Separates each line found for ease of reading"], [Cyan, Gray]);
     write.Line(["-sp  -split ", "; ", "[", "k", "]            ", "Splits each line by a string. Aliases: tab, space, quote, dash."], [Cyan, Blue, DarkGray, Blue, DarkGray, Gray]);
     write.Line("                              Option k to keep the string before the newline", Gray);
@@ -124,6 +129,7 @@ aliases.Add("-ma", "-matchall");
 aliases.Add("-n", "-not");
 aliases.Add("-no", "-not");
 aliases.Add("-nu", "-numbers");
+aliases.Add("-hl", "-highlight");
 aliases.Add("-nl", "-newline");
 aliases.Add("-sp", "-split");
 aliases.Add("-o", "-output");
@@ -132,6 +138,28 @@ aliases.Add("-pc", "-promptcon");
 aliases.Add("-h", "-help");
 aliases.Add("-he", "-help");
 aliases.Add("-?", "-help");
+
+bool foundArgumentErrors = false;
+for (int i = 0; i < args.Length; i++)
+{
+    string arg = args[i].ToLower();
+    bool matchesArgument = false;
+    if (aliases.ContainsValue(arg) || aliases.ContainsKey(arg))    
+    {
+        matchesArgument = true;
+    }
+    
+    if (matchesArgument == false && arg.StartsWith('-'))
+    {
+        //write.ErrorMessageAndExit($"Unknown command: {arg}");
+        write.WarningMessage($"Unknown command: {arg}");
+        foundArgumentErrors = true;
+    }
+}
+if (foundArgumentErrors)
+{
+    write.WarningMessage("If using a string that starts with -, escape it with backslash: \"\\-...\"");
+}
 
 for (int i = 0; i < args.Length; i++)
 {
@@ -143,10 +171,7 @@ for (int i = 0; i < args.Length; i++)
             //Console.WriteLine($"Replace argument {arg} with {value}");
             arg = value;
         }
-        else
-        {
-            Console.WriteLine($"No alias for {arg}");
-        }
+        
         Argument newArg = new(arg);
         if (arguments.ContainsKey(arg))
         {
